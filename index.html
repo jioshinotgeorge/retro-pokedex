@@ -65,23 +65,15 @@ td:last-child{color:#123b31;font-weight:bold}
  <div class="brand"><span class="logo">POKéDEX</span><span class="mode">EMERALD DATABASE</span></div>
  <div class="screen">
   <section id="home">
-   <div class="tabs" id="tabs">
-    <button class="tab active" data-gen="0">NATIONAL</button>
-    <button class="tab" data-gen="1">GEN I</button><button class="tab" data-gen="2">GEN II</button>
-    <button class="tab" data-gen="3">GEN III</button><button class="tab" data-gen="4">GEN IV</button>
-    <button class="tab" data-gen="5">GEN V</button><button class="tab" data-gen="6">GEN VI</button>
-    <button class="tab" data-gen="7">GEN VII</button><button class="tab" data-gen="8">GEN VIII</button>
-    <button class="tab" data-gen="9">GEN IX</button>
-   </div>
-   <h1 id="listTitle">National Pokédex</h1>
-   <div class="subtitle">Browse by National Number or Generation</div>
+   <h1 id="listTitle">Pokédex</h1>
+   <div class="subtitle">Browse all Pokémon by Pokédex Number</div>
    <input id="search" class="search" type="search" placeholder="Search by name or No." autocomplete="off">
    <div class="count" id="count">Connecting to Pokédex database...</div>
    <div class="dexlist" id="dexlist"></div>
    <div class="status" id="listStatus">Loading species index...</div>
   </section>
   <section id="detail" class="hidden">
-   <div class="backrow"><button class="btn" id="back">B  BACK</button><span class="count" id="detailNo">NATIONAL NO. ---</span></div>
+   <div class="backrow"><button class="btn" id="back">BACK</button><span class="count" id="detailNo">NATIONAL NO. ---</span></div>
    <div class="card">
     <div class="cardhead">POKéMON PROFILE</div>
     <div class="poke-title" id="englishName">Loading...</div>
@@ -102,17 +94,16 @@ td:last-child{color:#123b31;font-weight:bold}
     <div class="evolution" id="evolution">Loading...</div>
    </div>
    <div class="navbuttons">
-    <button class="btn" id="prev">A  PREV</button><button class="btn" id="next">NEXT  A</button>
+    <button class="btn" id="prev">PREV</button><button class="btn" id="next">NEXT</button>
    </div>
    <div class="status" id="detailStatus"></div>
   </section>
  </div>
- <div class="footerkeys"><span>SELECT　REGION</span><span><i class="key">A</i> ENTER</span><span><i class="key">B</i> BACK</span></div>
+ <div class="footerkeys"><span>POKéDEX</span><span><i class="key">A</i> ENTER</span><span><i class="key">B</i> BACK</span></div>
 </div>
 <script>
 (function(){
-var API="https://pokeapi.co/api/v2/",all=[],currentGen=0,currentId=1,currentList=[],audioCtx=null;
-var ranges={1:[1,151],2:[152,251],3:[252,386],4:[387,493],5:[494,649],6:[650,721],7:[722,809],8:[810,905],9:[906,1025]};
+var API="https://pokeapi.co/api/v2/",all=[],currentId=1,currentList=[],audioCtx=null;
 var $=function(id){return document.getElementById(id);};
 function sound(kind){
  try{
@@ -144,9 +135,7 @@ function renderList(){
  var q=$("search").value.replace(/^\s+|\s+$/g,"").toLowerCase(),html="",n=0;
  currentList=[];
  for(var i=0;i<all.length;i++){
-  var id=speciesId(all[i].url),gen=1;
-  for(var g=1;g<=9;g++)if(id>=ranges[g][0]&&id<=ranges[g][1])gen=g;
-  if(currentGen&&gen!==currentGen)continue;
+  var id=speciesId(all[i].url);
   var name=all[i].name;
   if(q&&name.toLowerCase().indexOf(q)===-1&&String(id).indexOf(q)===-1&&("0000"+id).slice(-4).indexOf(q)===-1)continue;
   currentList.push(id);
@@ -156,7 +145,7 @@ function renderList(){
  var rows=$("dexlist").getElementsByTagName("div");
  for(var j=0;j<rows.length;j++)if(rows[j].getAttribute("data-id"))rows[j].onclick=function(){sound("enter");openDetail(parseInt(this.getAttribute("data-id"),10));};
  $("count").innerHTML=n+" Pokémon";
- $("listTitle").innerHTML=currentGen?"Generation "+currentGen+" Pokédex":"National Pokédex";
+ $("listTitle").innerHTML="Pokédex";
  $("listStatus").innerHTML="Select a Pokémon to view its profile.";
 }
 function loadIndex(){
@@ -166,16 +155,10 @@ function loadIndex(){
   renderList();
  });
 }
-function setGen(g){
- sound("move");currentGen=g;
- var tabs=$("tabs").getElementsByTagName("button");
- for(var i=0;i<tabs.length;i++)tabs[i].className=parseInt(tabs[i].getAttribute("data-gen"),10)===g?"tab active":"tab";
- $("search").value="";$("dexlist").scrollTop=0;renderList();
-}
 function addRows(a){var h="";for(var i=0;i<a.length;i++)h+="<tr><td>"+a[i][0]+"</td><td>"+a[i][1]+"</td></tr>";return h;}
 function openDetail(id){
  currentId=id;$("home").className="hidden";$("detail").className="";
- $("detailNo").innerHTML="NATIONAL NO. "+("000"+id).slice(-3);
+ $("detailNo").innerHTML="NO. "+("000"+id).slice(-3);
  $("englishName").innerHTML="Loading...";$("japaneseName").innerHTML="";$("chineseName").innerHTML="";
  $("types").innerHTML="";$("basic").innerHTML="";$("abilities").innerHTML="Loading...";$("evolution").innerHTML="Loading...";$("detailStatus").innerHTML="";
  var p=null,s=null,done=0;
@@ -194,7 +177,7 @@ function renderDetail(p,s){
   typeHtml+='<span class="'+cls+'">'+cap(tn)+'</span>';
  }
  $("types").innerHTML=typeHtml;
- $("basic").innerHTML=addRows([["National No.",("000"+p.id).slice(-3)],["Height",(p.height/10).toFixed(1)+" m"],["Weight",(p.weight/10).toFixed(1)+" kg"]]);
+ $("basic").innerHTML=addRows([["Pokédex No.",("000"+p.id).slice(-3)],["Height",(p.height/10).toFixed(1)+" m"],["Weight",(p.weight/10).toFixed(1)+" kg"]]);
  var abs=p.abilities,done=0,names=[];
  if(!abs.length)$("abilities").innerHTML="—";
  for(var j=0;j<abs.length;j++){
@@ -230,11 +213,6 @@ function renderDetail(p,s){
  });
  $("detailStatus").innerHTML="Pokémon data provided by PokéAPI.";
 }
-$("tabs").onclick=function(e){
- e=e||window.event;var t=e.target||e.srcElement;
- while(t&&t.tagName!=="BUTTON")t=t.parentNode;
- if(t&&t.getAttribute("data-gen")!==null)setGen(parseInt(t.getAttribute("data-gen"),10));
-};
 $("search").onkeyup=function(){renderList();};
 $("back").onclick=function(){sound("back");$("detail").className="hidden";$("home").className="";window.scrollTo(0,0);};
 $("prev").onclick=function(){sound("move");var i=currentList.indexOf(currentId);if(i>0)openDetail(currentList[i-1]);};
