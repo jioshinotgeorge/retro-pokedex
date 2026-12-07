@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#26352b">
+<title>POKÉDEX // NATIONAL</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#17231c;color:#d8e5bd;font-family:"Courier New",monospace;padding:12px}
+.shell{max-width:520px;margin:0 auto;border:5px solid #52654b;border-radius:18px;background:#26352b;padding:12px;box-shadow:0 0 0 3px #111,0 8px 25px #000}
+.brand{display:flex;justify-content:space-between;align-items:center;font-weight:bold;font-size:12px;letter-spacing:1px;margin:2px 2px 10px}
+.lcd{background:#a8b98b;color:#26352b;border:5px solid #111;border-radius:8px;padding:10px;min-height:310px}
+.topline{display:flex;justify-content:space-between;font-size:11px;font-weight:bold;border-bottom:2px solid #536747;padding-bottom:6px}
+.searchrow{display:flex;gap:6px;margin:10px 0}
+input{min-width:0;flex:1;border:2px solid #536747;background:#d2dfb3;color:#26352b;padding:10px;font: bold 14px "Courier New",monospace;border-radius:3px}
+button{border:2px solid #18251d;background:#344a36;color:#e2edc9;padding:9px 10px;font:bold 12px "Courier New",monospace;border-radius:4px}
+button:active{background:#809568;color:#17231c}
+.controls{display:flex;gap:6px;justify-content:space-between;margin:8px 0}
+.controls button{flex:1}
+.entry{display:flex;align-items:center;gap:10px;min-height:140px}
+.spritebox{width:46%;min-height:135px;display:flex;align-items:center;justify-content:center}
+.spritebox img{width:100%;max-width:150px;height:140px;object-fit:contain;image-rendering:pixelated}
+.info{flex:1;min-width:0}
+.dexno{font-size:12px;font-weight:bold}
+.name{font-size:18px;font-weight:bold;overflow-wrap:anywhere;margin:7px 0}
+.type{display:inline-block;border:1px solid #536747;padding:4px 6px;margin:2px 3px 2px 0;font-size:10px;font-weight:bold}
+.facts{font-size:12px;line-height:1.8;margin-top:8px;border-top:2px dashed #657b55;padding-top:7px}
+.listhead{display:flex;justify-content:space-between;font-size:11px;font-weight:bold;margin:12px 0 5px}
+.dexlist{max-height:190px;overflow:auto;border:2px solid #536747;background:#c4d3a3}
+.dexitem{display:flex;justify-content:space-between;padding:7px 8px;border-bottom:1px solid #91a579;color:#26352b;font-size:12px}
+.dexitem:nth-child(even){background:#b6c795}
+.dexitem:active{background:#82986b}
+.status{font-size:11px;line-height:1.5;margin:8px 2px 0;min-height:17px}
+.footer{text-align:center;font-size:10px;color:#a8b98b;margin:12px 0 2px}
+.small{font-size:10px}
+@media(max-width:360px){body{padding:5px}.shell{padding:8px}.name{font-size:16px}.lcd{padding:7px}.spritebox img{height:120px}}
+</style>
+</head>
+<body>
+<div class="shell">
+ <div class="brand"><span>POKÉDEX SYSTEM</span><span>MODEL 4S // v1.0</span></div>
+ <div class="lcd">
+  <div class="topline"><span>NATIONAL DATABASE</span><span id="count">NO. ---</span></div>
+  <div class="searchrow">
+   <input id="search" type="search" placeholder="Search # or name" autocomplete="off">
+   <button id="find">FIND</button>
+  </div>
+  <div class="entry">
+   <div class="spritebox"><img id="sprite" alt="Pokémon sprite" src=""></div>
+   <div class="info">
+    <div class="dexno" id="number">NO. ---</div>
+    <div class="name" id="name">LOADING...</div>
+    <div id="types"></div>
+    <div class="facts" id="facts">Connecting to PokéAPI...</div>
+   </div>
+  </div>
+  <div class="controls">
+   <button id="prev">◀ PREV</button><button id="random">RANDOM</button><button id="next">NEXT ▶</button>
+  </div>
+  <div class="listhead"><span>QUICK INDEX</span><span id="total">---</span></div>
+  <div class="dexlist" id="dexlist"></div>
+  <div class="status" id="status">Starting database connection...</div>
+ </div>
+ <div class="footer">PIXEL FIELD GUIDE // DATA BY POKÉAPI</div>
+</div>
+<script type="text/javascript">
+(function(){
+ var api="https://pokeapi.co/api/v2/";
+ var entries=[], current=1, loading=false;
+ var $=function(id){return document.getElementById(id);};
+ function request(url,done){
+  var x=new XMLHttpRequest();
+  x.onreadystatechange=function(){
+   if(x.readyState===4){
+    if(x.status>=200 && x.status<300){try{done(null,JSON.parse(x.responseText));}catch(e){done(e);}}
+    else{done(new Error("HTTP "+x.status));}
+   }
+  };
+  x.onerror=function(){done(new Error("Network error"));};
+  x.open("GET",url,true); x.send(null);
+ }
+ function message(s){$("status").innerHTML=s;}
+ function cap(s){return s.charAt(0).toUpperCase()+s.slice(1).replace(/-/g," ");}
+ function renderList(filter){
+  var box=$("dexlist"), shown=0, f=(filter||"").toLowerCase();
+  box.innerHTML="";
+  for(var i=0;i<entries.length;i++){
+   var e=entries[i], label=(""+e.id).toLowerCase()+" "+e.name;
+   if(!f || label.indexOf(f)!==-1){
+    var d=document.createElement("div"); d.className="dexitem";
+    d.innerHTML="<span>#"+("000"+e.id).slice(-3)+" &nbsp; "+cap(e.name)+"</span><span>OPEN ›</span>";
+    d.setAttribute("data-id",e.id);
+    d.onclick=function(){show(parseInt(this.getAttribute("data-id"),10));};
+    box.appendChild(d); shown++;
+    if(shown>=80)break;
+   }
+  }
+  $("total").innerHTML=shown+(shown===80?"+":"")+" / "+entries.length;
+ }
+ function show(id){
+  if(!entries.length)return;
+  if(id<1)id=entries.length;
+  if(id>entries.length)id=1;
+  current=id; loading=true;
+  $("count").innerHTML="NO. "+("000"+id).slice(-3);
+  $("number").innerHTML="NATIONAL NO. "+("000"+id).slice(-3);
+  $("name").innerHTML="LOADING...";
+  $("types").innerHTML="";
+  $("facts").innerHTML="Reading field data...";
+  $("sprite").src="";
+  message("Loading entry #"+id+" ...");
+  request(api+"pokemon/"+id+"/",function(err,p){
+   loading=false;
+   if(err){$("name").innerHTML="DATA ERROR";$("facts").innerHTML="Could not load this entry. Check Wi-Fi and try again.";message("Connection failed. Try again when online.");return;}
+   $("name").innerHTML=cap(p.name);
+   var src=p.sprites && p.sprites.front_default;
+   if(!src && p.sprites && p.sprites.front_shiny)src=p.sprites.front_shiny;
+   if(src)$("sprite").src=src;
+   var types=[];
+   for(var t=0;t<p.types.length;t++){
+    var span=document.createElement("span");span.className="type";span.innerHTML=cap(p.types[t].type.name);$("types").appendChild(span);
+   }
+   var h=(p.height/10).toFixed(1), w=(p.weight/10).toFixed(1);
+   $("facts").innerHTML="HEIGHT: "+h+" m<br>WEIGHT: "+w+" kg<br>BASE EXP: "+(p.base_experience===null?"—":p.base_experience);
+   message("Entry loaded. Select PREV / NEXT or search by number/name.");
+  });
+ }
+ function loadIndex(){
+  message("Downloading National Pokédex index...");
+  request(api+"pokemon-species/?limit=2000",function(err,data){
+   if(err){message("Could not reach PokéAPI. Check the Wi-Fi connection and reload.");$("name").innerHTML="OFFLINE?";$("facts").innerHTML="The index needs an internet connection on first load.";return;}
+   entries=data.results;
+   for(var k=0;k<entries.length;k++){entries[k].id=parseInt(entries[k].url.split("/").slice(-2,-1)[0],10);}
+   entries.sort(function(a,b){return parseInt(a.url.split("/").slice(-2,-1)[0],10)-parseInt(b.url.split("/").slice(-2,-1)[0],10);});
+   $("total").innerHTML=entries.length;
+   message("National index ready: "+entries.length+" species. Loading #001...");
+   renderList("");
+   show(1);
+  });
+ }
+ $("prev").onclick=function(){show(current-1);};
+ $("next").onclick=function(){show(current+1);};
+ $("random").onclick=function(){if(entries.length)show(1+Math.floor(Math.random()*entries.length));};
+ $("find").onclick=function(){
+  var q=$("search").value.replace(/^\s+|\s+$/g,"").toLowerCase();
+  if(!q)return;
+  renderList(q);
+  if(/^\d+$/.test(q)){show(parseInt(q,10));return;}
+  for(var i=0;i<entries.length;i++){if(entries[i].name===q){show(entries[i].id);return;}}
+  message("Filtered index by: "+q+". Tap a matching entry below.");
+ };
+ $("search").onkeypress=function(e){e=e||window.event;if(e.keyCode===13){$("find").click();}};
+ loadIndex();
+})();
+</script>
+</body>
+</html>
