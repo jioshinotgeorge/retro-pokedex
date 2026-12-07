@@ -1,11 +1,14 @@
 CACHE MANIFEST
-# Retro Pokedex Offline Edition 2.4 — Sandslash home screen icon update
+# Retro Pokedex Offline Edition 2.4 — legacy iOS home-screen icon fix
 
 CACHE:
 index.html
 pokedex-data.js
 sandslash.png
 icon.png
+apple-touch-icon.png
+apple-touch-icon-57.png
+apple-touch-icon-precomposed.png
 
 NETWORK:
 *
