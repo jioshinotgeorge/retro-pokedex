@@ -1,1 +1,129 @@
-
+<!DOCTYPE html>
+<html lang="en" manifest="pokedex.appcache">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>POKéDEX // MY DATABASE</title>
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="POKéDEX">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#062e27;color:#123c32;font-family:Georgia,"Courier New",serif}
+body{padding:8px}
+button,input{font-family:inherit}
+.device{max-width:850px;margin:0 auto;background:#0a4a3d;border:5px solid #79b99e;border-radius:28px;padding:10px;box-shadow:0 0 0 3px #05251f,inset 0 0 0 4px #0d6952}
+.brand{height:68px;background:#08745e;color:#e7f5d7;border:3px solid #063d32;display:block;padding:16px 14px;overflow:hidden}
+.brand .logo{font-size:23px;font-weight:bold;float:left;cursor:pointer}
+.brand .mode{font-size:12px;font-weight:bold;float:right;margin-top:6px}
+.screen{background:#d9f2c9;border:4px solid #0d634d;padding:12px;margin-top:8px;min-height:70vh}
+.hidden{display:none!important}
+h1{font-size:23px;margin:6px 0;color:#164c3e}
+.sub{font-size:13px;color:#607c6a;margin:0 0 14px}
+.genjump{white-space:nowrap;overflow-x:auto;padding:1px 0 9px;-webkit-overflow-scrolling:touch}
+.genbtn{display:inline-block;min-width:36px;margin-right:3px;background:#8ac9a0;border:2px solid #236b55;color:#123d32;padding:7px 8px;font-size:12px;font-weight:bold}
+.genbtn.active{background:#f3e99a;border-color:#153f32}
+input.search{width:100%;height:48px;border:3px solid #286b55;background:#f6ffe9;border-radius:6px;padding:8px 12px;font-size:16px;color:#123d32;margin:2px 0 12px}
+.count,.status{font-size:12px;color:#68816e;margin:5px 0 8px}
+.list{height:58vh;min-height:270px;overflow-y:auto;border:3px solid #286b55;background:#f2ffe7;-webkit-overflow-scrolling:touch}
+.dexrow{height:49px;padding:13px 9px;border-bottom:1px solid #b8d6ad;font-size:15px;cursor:pointer;overflow:hidden}
+.dexrow:nth-child(even){background:#e4f5da}
+.dexnum{display:inline-block;width:83px;color:#6a8170}
+.dexname{font-weight:bold;color:#173e33}
+.chev{float:right;color:#397d5e}
+.footer{background:#073d32;color:#e5f6d7;border:3px solid #062b26;padding:8px;overflow:hidden}
+.footbtn{background:transparent;border:0;color:#e5f6d7;font-weight:bold;font-size:12px;letter-spacing:1px;padding:7px 4px}
+.footbtn.left{float:left}.footbtn.right{float:right}
+.card{border:3px solid #286b55;padding:10px;margin:10px 0;background:#f2ffe7}
+.cardhead{background:linear-gradient(90deg,#16836b,#67b88e);color:#fff;padding:10px;font-size:17px;font-weight:bold;border:1px solid #246c54}
+.poke-title{font-size:25px;font-weight:bold;margin:12px 3px}
+.altname{font-size:14px;color:#567766;margin:6px 3px}
+.type{display:inline-block;padding:6px 10px;margin:5px 4px 2px 0;border:2px solid #286b55;background:#70b58a;color:#fff;font-weight:bold;font-size:12px}
+.type.poison{background:#87539b}.type.fire{background:#d66b45}.type.water{background:#4e91c4}.type.grass{background:#52945b}.type.electric{background:#d2ac37;color:#20372b}.type.psychic{background:#c56b91}.type.ice{background:#69b7c2}.type.dragon{background:#6656a0}.type.dark{background:#62564e}.type.fairy{background:#c982aa}.type.fighting{background:#a44f46}.type.ground{background:#b28a4c}.type.rock{background:#9a8c59}.type.bug{background:#8b9b39}.type.ghost{background:#705e91}.type.steel{background:#84999b}.type.flying{background:#8492c7}.type.normal{background:#99947c}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+td{padding:11px 7px;border-bottom:1px solid #b9d7ad}td:first-child{color:#567766;font-weight:bold;width:45%}
+.abilityline{padding:9px 5px;border-bottom:1px solid #b9d7ad;font-size:14px}
+.evo-tree,.evo-tree ul{list-style:none;margin:0;padding-left:13px}
+.evo-tree{padding-left:0}.evo-tree ul{border-left:3px solid #78aa8c;margin-left:12px}
+.evo-tree li{padding:4px 0 4px 8px;position:relative}
+.evo-tree li:before{content:"";position:absolute;left:-13px;top:20px;width:20px;border-top:3px solid #78aa8c}
+.evonode{display:inline-block;border:3px solid #4c8b69;background:#e4f5da;padding:10px 9px;font-weight:bold;font-size:13px;cursor:pointer}
+.evonode.current{background:#f3e99a;border-color:#9b8139}
+.navbuttons{overflow:hidden;margin:10px 0}
+.navbuttons button{width:49%;background:#f3e99a;border:3px solid #286b55;padding:12px 4px;font-weight:bold;color:#123d32}
+.navbuttons button:first-child{float:left}.navbuttons button:last-child{float:right}
+.startup{position:fixed;z-index:9999;top:0;right:0;bottom:0;left:0;background:#063b31;display:table;width:100%;height:100%;text-align:center}
+.startup-cell{display:table-cell;vertical-align:middle;padding:22px}
+.startup-inner{max-width:440px;margin:0 auto;min-height:75%;border:4px solid #75b99b;outline:3px solid #0a2c25;background:#064535;color:#e4f6c9;padding:22px 12px;box-shadow:inset 0 0 0 5px #0a6b52}
+.startup-label{font-size:16px;font-weight:bold;letter-spacing:2px;border:2px solid #a9d98c;padding:12px 8px;display:inline-block;margin:10px auto 22px}
+.startup-sprite{width:190px;height:190px;object-fit:contain;image-rendering:pixelated;image-rendering:crisp-edges;display:block;margin:0 auto 20px}
+.startup-hint{background:#f3e99a;color:#123b31;border:3px solid #163f32;padding:13px 18px;font-weight:bold;letter-spacing:1px;font-size:15px;cursor:pointer}
+.startup-small{font-size:10px;color:#a9d2ad;margin-top:25px;letter-spacing:1px}
+.startup.hide{display:none}
+@media(max-width:380px){body{padding:4px}.device{padding:6px;border-radius:20px}.screen{padding:8px}.brand .logo{font-size:20px}.startup-sprite{width:155px;height:155px}}
+</style>
+<script src="pokedex-data.js"></script>
+</head>
+<body>
+<div class="startup" id="startup"><div class="startup-cell"><div class="startup-inner">
+<div class="startup-label">POKéDEX SYSTEM</div>
+<img class="startup-sprite" id="startupSprite" src="sandslash.png" alt="Sandslash">
+<button class="startup-hint" id="startButton">TAP TO START</button>
+<div class="startup-small">MY DATABASE // OFFLINE EDITION</div>
+</div></div></div>
+<div class="device">
+ <div class="brand"><span class="logo" id="homeLogo">POKéDEX</span><span class="mode">MY DATABASE</span></div>
+ <div class="screen">
+  <section id="home">
+   <div class="genjump" id="genjump">
+    <button class="genbtn active" data-gen="I">I</button><button class="genbtn" data-gen="II">II</button><button class="genbtn" data-gen="III">III</button><button class="genbtn" data-gen="IV">IV</button><button class="genbtn" data-gen="V">V</button><button class="genbtn" data-gen="VI">VI</button><button class="genbtn" data-gen="VII">VII</button><button class="genbtn" data-gen="VIII">VIII</button><button class="genbtn" data-gen="IX">IX</button>
+   </div>
+   <h1>Pokédex</h1><div class="sub">Browse all Pokémon by Pokédex Number</div>
+   <input class="search" id="search" placeholder="Search by name, number or language" autocomplete="off">
+   <div class="count" id="count">Loading local database...</div>
+   <div class="list" id="dexlist"></div>
+   <div class="status" id="listStatus">All data is stored in this edition.</div>
+  </section>
+  <section id="detail" class="hidden">
+   <div class="navbuttons"><button id="back">BACK</button><span id="detailNo" style="float:right;padding:12px">NO. ---</span></div>
+   <div class="card"><div class="cardhead">POKéMON PROFILE</div><div class="poke-title" id="englishName"></div><div class="altname" id="japaneseName"></div><div class="altname" id="chineseName"></div><div id="types"></div></div>
+   <div class="card"><div class="cardhead">BASIC INFORMATION</div><table id="basic"></table></div>
+   <div class="card"><div class="cardhead">ABILITIES</div><div id="abilities"></div></div>
+   <div class="card"><div class="cardhead">EVOLUTION FAMILY</div><div id="evolution"></div></div>
+   <div class="navbuttons"><button id="prev">PREV</button><button id="next">NEXT</button></div>
+  </section>
+ </div>
+ <div class="footer"><button class="footbtn left" id="refreshBtn">REFRESH</button><button class="footbtn right" id="soundBtn">SOUND: ON</button></div>
+</div>
+<script>
+(function(){
+var DATA=window.POKEDEX_DATA||{},all=DATA.pokemon||[],edges=DATA.evolutions||[],byId={},children={},parents={},currentId=1,currentList=[],soundOn=true,audio=null;
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):"";}
+function snd(k){if(!soundOn)return;try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!audio)audio=new A();var o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.type="square";o.frequency.value=k==="back"?490:(k==="move"?610:760);g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.001,t+.075);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.08);}catch(e){}}
+function romanGen(g){return g;}
+function initGraph(){var i,e,a,b;for(i=0;i<all.length;i++)byId[all[i].id]=all[i];for(i=0;i<edges.length;i++){a=edges[i][0];b=edges[i][1];if(!children[a])children[a]=[];if(!parents[b])parents[b]=[];if(children[a].indexOf(b)<0)children[a].push(b);if(parents[b].indexOf(a)<0)parents[b].push(a);}}
+function renderList(){var q=$("search").value.toLowerCase().replace(/^\s+|\s+$/g,""),g=$("genjump").getAttribute("data-current")||"",h="",n=0;currentList=[];for(var i=0;i<all.length;i++){var p=all[i],id=p.id;if(g&&p.gen!==g)continue;var hay=(p.en+" "+p.ja+" "+p.zh+" "+id+" "+("000"+id).slice(-3)).toLowerCase();if(q&&hay.indexOf(q)<0)continue;currentList.push(id);h+='<div class="dexrow" data-id="'+id+'"><span class="dexnum">No. '+("000"+id).slice(-3)+'</span><span class="dexname">'+esc(p.en)+'</span><span class="chev">›</span></div>';n++;} $("dexlist").innerHTML=h||'<div class="dexrow">No entries found.</div>';var rows=$("dexlist").getElementsByTagName("div");for(var j=0;j<rows.length;j++)if(rows[j].getAttribute("data-id"))rows[j].onclick=function(){openDetail(parseInt(this.getAttribute("data-id"),10));};$("count").innerHTML=n+" Pokémon";$("listStatus").innerHTML="LOCAL DATABASE // OFFLINE READY";}
+function familyRoot(id){var seen={},stack=[id],root=id;while(stack.length){var x=stack.pop();if(seen[x])continue;seen[x]=1;var ps=parents[x]||[];if(ps.length){root=ps[0];stack.push(ps[0]);}}return root;}
+function familyHtml(id,node,visited){if(visited[node])return "";visited[node]=1;var p=byId[node];if(!p)return "";var h='<li><span class="evonode '+(node===id?"current":"")+'" data-id="'+node+'">'+esc(p.en)+'</span>';var cs=children[node]||[];if(cs.length){h+='<ul>';for(var i=0;i<cs.length;i++)h+=familyHtml(id,cs[i],visited);h+='</ul>';}return h+'</li>';}
+function showDetail(id){var p=byId[id];if(!p)return;currentId=id;$("home").className="hidden";$("detail").className="";$("detailNo").innerHTML="NO. "+("000"+id).slice(-3);$("englishName").innerHTML=esc(p.en);$("japaneseName").innerHTML="日本語: "+esc(p.ja||"—");$("chineseName").innerHTML="简体中文: "+esc(p.zh||"—");var t="";for(var i=0;i<p.type.length;i++)t+='<span class="type '+esc(p.type[i])+'">'+esc(cap(p.type[i]))+'</span>';$("types").innerHTML=t;$("basic").innerHTML="<tr><td>Pokédex No.</td><td>"+("000"+id).slice(-3)+"</td></tr><tr><td>Height</td><td>"+p.height+" m</td></tr><tr><td>Weight</td><td>"+p.weight+" kg</td></tr>";var ab="";for(i=0;i<p.abilities.length;i++)ab+='<div class="abilityline">Ability: '+esc(p.abilities[i])+'</div>';ab+='<div class="abilityline">Hidden Ability: '+esc(p.hidden||"—")+'</div>';$("abilities").innerHTML=ab;var root=familyRoot(id);$("evolution").innerHTML='<ul class="evo-tree">'+familyHtml(id,root,{})+'</ul>';window.scrollTo(0,0);}
+function openDetail(id){showDetail(id);}
+function start(){snd("enter");$("startup").className="startup hide";}
+$("startButton").onclick=start;$("startupSprite").onclick=start;
+$("homeLogo").onclick=function(){snd("back");$("detail").className="hidden";$("home").className="";$("search").value="";$("genjump").setAttribute("data-current","");renderList();$("dexlist").scrollTop=0;};
+$("search").onkeyup=renderList;
+$("genjump").onclick=function(e){e=e||window.event;var t=e.target||e.srcElement;while(t&&t!==this&&!t.getAttribute("data-gen"))t=t.parentNode;if(!t||t===this)return;var g=t.getAttribute("data-gen"),bs=this.getElementsByTagName("button");for(var i=0;i<bs.length;i++)bs[i].className=bs[i]===t?"genbtn active":"genbtn";this.setAttribute("data-current",g);$("search").value="";renderList();$("dexlist").scrollTop=0;snd("move");};
+$("evolution").onclick=function(e){e=e||window.event;var t=e.target||e.srcElement;while(t&&t!==this&&!t.getAttribute("data-id"))t=t.parentNode;if(t&&t.getAttribute("data-id")){snd("enter");showDetail(parseInt(t.getAttribute("data-id"),10));}};
+$("back").onclick=function(){$("detail").className="hidden";$("home").className="";};
+$("prev").onclick=function(){var i=currentList.indexOf(currentId);if(i>0)showDetail(currentList[i-1]);};
+$("next").onclick=function(){var i=currentList.indexOf(currentId);if(i>=0&&i<currentList.length-1)showDetail(currentList[i+1]);};
+$("refreshBtn").onclick=function(){$("search").value="";$("genjump").setAttribute("data-current","");var b=$("genjump").getElementsByTagName("button");for(var i=0;i<b.length;i++)b[i].className=i===0?"genbtn active":"genbtn";$("dexlist").scrollTop=0;renderList();};
+try{soundOn=localStorage.getItem("pokedexSound")!=="off";}catch(e){}
+$("soundBtn").innerHTML="SOUND: "+(soundOn?"ON":"OFF");
+$("soundBtn").onclick=function(){soundOn=!soundOn;try{localStorage.setItem("pokedexSound",soundOn?"on":"off");}catch(e){}this.innerHTML="SOUND: "+(soundOn?"ON":"OFF");if(soundOn)snd("enter");};
+initGraph();renderList();
+})();
+</script>
+</body></html>

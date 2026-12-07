@@ -1,0 +1,11 @@
+CACHE MANIFEST
+# Retro Pokedex Offline Edition 2.0
+
+CACHE:
+index.html
+pokedex-data.js
+sandslash.png
+icon.png
+
+NETWORK:
+*
