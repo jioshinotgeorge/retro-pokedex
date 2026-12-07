@@ -91,7 +91,7 @@ a{color:inherit}
   </div>
   <div class="status" id="detailStatus"></div>
  </section>
- <footer>宝可梦全国图鉴 · 资料由 PokéAPI 提供</footer>
+ <footer>宝可梦全国图鉴 · 中文名称修正版 · 资料由 PokéAPI 提供</footer>
 </main>
 <script>
 (function(){
@@ -112,7 +112,10 @@ function get(url,cb){
 function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1).replace(/-/g," "):"—";}
 function localName(names,lang){
  if(!names)return "";
- for(var i=0;i<names.length;i++)if(names[i].language&&names[i].language.name===lang)return names[i].name;
+ var wanted=String(lang).toLowerCase();
+ for(var i=0;i<names.length;i++){
+  if(names[i].language&&String(names[i].language.name).toLowerCase()===wanted)return names[i].name;
+ }
  return "";
 }
 function speciesId(url){var a=url.split("/");return parseInt(a[a.length-2],10);}
@@ -178,20 +181,38 @@ function renderDetail(p,s){
  $("dJa").innerHTML="日文："+esc(localName(s.names,"ja")||"暂无资料");
  $("dEn").innerHTML="英文："+esc(localName(s.names,"en")||cap(s.name));
  $("dNo").innerHTML="全国图鉴编号："+("0000"+p.id).slice(-4);
- var types=[];
- for(var i=0;i<p.types.length;i++)types.push(p.types[i].type.name);
- var basic=[["属性",types.join(" / ")],["身高",(p.height/10).toFixed(1)+" 米"],["体重",(p.weight/10).toFixed(1)+" 千克"]];
- $("basic").innerHTML=addRows(basic);
- var ab=p.abilities,html="",remaining=ab.length;
- if(!remaining)$("abilities").innerHTML="暂无资料";
+ var typeNames=[],typeDone=0;
+ if(!p.types.length){
+  $("basic").innerHTML=addRows([["属性","暂无资料"],["身高",(p.height/10).toFixed(1)+" 米"],["体重",(p.weight/10).toFixed(1)+" 千克"]]);
+ }else{
+  for(var ti=0;ti<p.types.length;ti++){
+   (function(ti){
+    get(p.types[ti].type.url,function(err,td){
+     typeNames[ti]=err?cap(p.types[ti].type.name):(localName(td.names,"zh-hans")||localName(td.names,"zh-hant")||cap(p.types[ti].type.name));
+     typeDone++;
+     if(typeDone===p.types.length){
+      $("basic").innerHTML=addRows([["属性",typeNames.join("、")],["身高",(p.height/10).toFixed(1)+" 米"],["体重",(p.weight/10).toFixed(1)+" 千克"]]);
+     }
+    });
+   })(ti);
+  }
+ }
+ var ab=p.abilities,abilityNames=[],abilityDone=0;
+ if(!ab.length)$("abilities").innerHTML="暂无资料";
  for(var j=0;j<ab.length;j++){
-  (function(a){
-   get(a.ability.url,function(err,d){
-    var n=err?cap(a.ability.name):(localName(d.names,"zh-Hans")||localName(d.names,"zh-Hant")||cap(a.ability.name));
-    var line='<div class="ability">'+esc(n)+(a.is_hidden?' <small>（隐藏特性）</small>':' <small>（普通特性）</small>')+'</div>';
-    html+=line;remaining--;if(remaining===0)$("abilities").innerHTML=html;
+  (function(j){
+   get(ab[j].ability.url,function(err,d){
+    abilityNames[j]=err?cap(ab[j].ability.name):(localName(d.names,"zh-hans")||localName(d.names,"zh-hant")||cap(ab[j].ability.name));
+    abilityDone++;
+    if(abilityDone===ab.length){
+     var ah="";
+     for(var ai=0;ai<ab.length;ai++){
+      ah+='<div class="ability">'+esc(abilityNames[ai])+(ab[ai].is_hidden?' <small>（隐藏特性）</small>':' <small>（普通特性）</small>')+'</div>';
+     }
+     $("abilities").innerHTML=ah;
+    }
    });
-  })(ab[j]);
+  })(j);
  }
  get(s.evolution_chain.url,function(err,data){
   if(err){$("evolution").innerHTML="进化链资料暂时无法读取。";return;}
