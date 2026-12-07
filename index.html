@@ -14,7 +14,7 @@ body{padding:10px}
 button,input{font:inherit}
 .device{max-width:560px;margin:0 auto;background:#0d5146;border:5px solid #062b26;border-radius:18px;padding:8px;box-shadow:0 0 0 2px #6ab59a,0 8px 24px #031a17}
 .brand{height:45px;background:linear-gradient(90deg,#0b6658,#168b72);border:2px solid #062b26;color:#e7ffe0;display:flex;align-items:center;justify-content:space-between;padding:0 10px;text-shadow:2px 2px #06352d;font-weight:bold;letter-spacing:1px}
-.brand .logo{font-size:21px}
+.brand .logo{font-size:21px}\n.brand .logo{cursor:pointer}\n.brand .logo:active{opacity:.75}
 .brand .mode{font-size:11px}
 .screen{background:#d9f3c9;border:4px solid #062b26;min-height:570px;padding:10px;box-shadow:inset 0 0 0 2px #8ecb9c}
 .tabs{display:flex;gap:3px;overflow-x:auto;margin:0 0 9px;padding-bottom:3px}
@@ -32,6 +32,12 @@ h1{font-size:18px;margin:6px 0 4px;color:#124b3e}
 .dexname{font-weight:bold;flex:1}
 .chev{color:#34735b}
 .footerkeys{display:flex;justify-content:space-between;background:#083d34;color:#e2f7d7;padding:9px 8px;font-size:11px;font-weight:bold;letter-spacing:1px;border:2px solid #062b26}
+.genjump{display:flex;gap:4px;overflow-x:auto;padding:2px 0 8px;margin-bottom:5px;-webkit-overflow-scrolling:touch}
+.genbtn{flex:0 0 auto;min-width:35px;background:#8ac9a0;border:2px solid #236b55;color:#123d32;padding:7px 8px;font-size:11px;font-weight:bold}
+.genbtn.active{background:#f3e99a;border-color:#153f32;box-shadow:inset 0 -3px #b89b48}
+.footbtn{background:transparent;border:0;color:#e2f7d7;padding:3px 8px;font-weight:bold;font-size:11px;letter-spacing:1px}
+.footbtn:active{color:#f3e99a}
+
 .key{display:inline-block;background:#e5f7d8;color:#124b3e;border-radius:50%;border:2px solid #062b26;width:19px;height:19px;text-align:center;line-height:15px;margin-right:3px}
 .hidden{display:none}
 .backrow{display:flex;justify-content:space-between;margin-bottom:8px}
@@ -52,7 +58,15 @@ td:last-child{color:#123b31;font-weight:bold}
 .evolution{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px}
 .evonode{background:#e3f6d6;border:2px solid #397a5d;padding:8px 7px;min-width:75px;text-align:center;font-size:11px;font-weight:bold;color:#123b31}
 .evonode.current{background:#f3e99a;border-color:#8c7130}
-.evoarrow{font-weight:bold;color:#236b55;font-size:17px}
+.evoarrow{font-weight:bold;color:#236b55;font-size:17px}.evolution{display:block}
+.evo-tree{list-style:none;margin:0;padding:0}
+.evo-tree ul{list-style:none;margin:5px 0 0 15px;padding:0 0 0 13px;border-left:2px solid #6ba786}
+.evo-tree li{margin:5px 0;padding:0}
+.evo-tree li>.evo-entry{display:inline-block;position:relative}
+.evo-tree ul>li:before{content:"";display:block;position:relative;left:-13px;top:15px;width:11px;border-top:2px solid #6ba786}
+.evo-tree .evonode{display:inline-block;min-width:75px}
+.evo-tree .evonode.current{background:#f3e99a;border-color:#8c7130}
+
 .status{font-size:11px;color:#52745f;line-height:1.5;margin:8px 1px;min-height:15px}
 .navbuttons{display:flex;gap:7px;margin-top:9px}
 .navbuttons button{flex:1}
@@ -62,9 +76,20 @@ td:last-child{color:#123b31;font-weight:bold}
 </head>
 <body>
 <div class="device">
- <div class="brand"><span class="logo">POKéDEX</span><span class="mode">EMERALD DATABASE</span></div>
+ <div class="brand"><span class="logo" id="homeLogo" role="button" tabindex="0" aria-label="Return to Pokédex home">POKéDEX</span><span class="mode">MY DATABASE</span></div>
  <div class="screen">
   <section id="home">
+   <div class="genjump" id="genjump">
+    <button class="genbtn active" data-start="1">I</button>
+    <button class="genbtn" data-start="152">II</button>
+    <button class="genbtn" data-start="252">III</button>
+    <button class="genbtn" data-start="387">IV</button>
+    <button class="genbtn" data-start="494">V</button>
+    <button class="genbtn" data-start="650">VI</button>
+    <button class="genbtn" data-start="722">VII</button>
+    <button class="genbtn" data-start="810">VIII</button>
+    <button class="genbtn" data-start="906">IX</button>
+   </div>
    <h1 id="listTitle">Pokédex</h1>
    <div class="subtitle">Browse all Pokémon by Pokédex Number</div>
    <input id="search" class="search" type="search" placeholder="Search by name or No." autocomplete="off">
@@ -99,11 +124,11 @@ td:last-child{color:#123b31;font-weight:bold}
    <div class="status" id="detailStatus"></div>
   </section>
  </div>
- <div class="footerkeys"><span>POKéDEX</span><span><i class="key">A</i> ENTER</span><span><i class="key">B</i> BACK</span></div>
+ <div class="footerkeys"><button class="footbtn" id="refreshBtn">REFRESH</button><button class="footbtn" id="soundBtn">SOUND: ON</button></div>
 </div>
 <script>
 (function(){
-var API="https://pokeapi.co/api/v2/",all=[],currentId=1,currentList=[],audioCtx=null;
+var API="https://pokeapi.co/api/v2/",all=[],currentId=1,currentList=[],audioCtx=null,soundEnabled=true;
 var $=function(id){return document.getElementById(id);};
 function sound(kind){
  try{
@@ -195,29 +220,70 @@ function renderDetail(p,s){
  }
  get(s.evolution_chain.url,function(e,data){
   if(e){$("evolution").innerHTML="Evolution data unavailable.";return;}
-  var path=[],found=false;
-  function findPath(node,trail){
-   var sid=speciesId(node.species.url),next=trail.slice(0);next.push({id:sid,name:cap(node.species.name)});
-   if(sid===p.id){path=next;found=true;return true;}
-   if(node.evolves_to)for(var z=0;z<node.evolves_to.length;z++)if(findPath(node.evolves_to[z],next))return true;
-   return false;
+  function renderFamily(node){
+   var sid=speciesId(node.species.url);
+   var name=cap(node.species.name);
+   var out='<li><div class="evo-entry"><div class="evonode '+(sid===p.id?"current":"")+'">'+name+'</div></div>';
+   if(node.evolves_to&&node.evolves_to.length){
+    out+='<ul>';
+    for(var z=0;z<node.evolves_to.length;z++)out+=renderFamily(node.evolves_to[z]);
+    out+='</ul>';
+   }
+   out+='</li>';
+   return out;
   }
-  findPath(data.chain,[]);
-  if(!found){$("evolution").innerHTML="No evolution line.";return;}
-  var out="";
-  for(var q=0;q<path.length;q++){
-   if(q)out+='<span class="evoarrow">›</span>';
-   out+='<div class="evonode '+(path[q].id===p.id?"current":"")+'">'+path[q].name+'</div>';
-  }
-  $("evolution").innerHTML=out;
+  $("evolution").innerHTML='<ul class="evo-tree">'+renderFamily(data.chain)+'</ul>';
  });
  $("detailStatus").innerHTML="Pokémon data provided by PokéAPI.";
 }
+$("homeLogo").onclick=function(){
+ sound("back");
+ $("detail").className="hidden";
+ $("home").className="";
+ $("search").value="";
+ renderList();
+ $("dexlist").scrollTop=0;
+ window.scrollTo(0,0);
+};
+$("homeLogo").onkeydown=function(e){
+ e=e||window.event;
+ if(e.key==="Enter"||e.key===" "||e.keyCode===13||e.keyCode===32){
+  if(e.preventDefault)e.preventDefault();
+  $("homeLogo").onclick();
+ }
+};
 $("search").onkeyup=function(){renderList();};
 $("back").onclick=function(){sound("back");$("detail").className="hidden";$("home").className="";window.scrollTo(0,0);};
 $("prev").onclick=function(){sound("move");var i=currentList.indexOf(currentId);if(i>0)openDetail(currentList[i-1]);};
 $("next").onclick=function(){sound("move");var i=currentList.indexOf(currentId);if(i>=0&&i<currentList.length-1)openDetail(currentList[i+1]);};
-document.addEventListener("click",function(e){var t=e.target;if(t&&t.tagName==="BUTTON"&&t.id!=="tabs")sound("move");},false);
+$("refreshBtn").onclick=function(){
+ $("search").value="";
+ $("detail").className="hidden";$("home").className="";
+ window.location.reload();
+};
+$("soundBtn").onclick=function(){
+ soundEnabled=!soundEnabled;
+ $("soundBtn").innerHTML="SOUND: "+(soundEnabled?"ON":"OFF");
+ if(soundEnabled)sound("enter");
+};
+$("genjump").onclick=function(e){
+ e=e||window.event;var t=e.target||e.srcElement;
+ while(t&&t!==$("genjump")&&t.getAttribute("data-start")===null)t=t.parentNode;
+ if(!t||t===$("genjump"))return;
+ sound("move");
+ var start=parseInt(t.getAttribute("data-start"),10);
+ var rows=$("dexlist").getElementsByTagName("div"),target=null;
+ for(var i=0;i<rows.length;i++)if(parseInt(rows[i].getAttribute("data-id"),10)===start){target=rows[i];break;}
+ if(target){
+  $("search").value="";
+  renderList();
+  rows=$("dexlist").getElementsByTagName("div");
+  for(var j=0;j<rows.length;j++)if(parseInt(rows[j].getAttribute("data-id"),10)===start){target=rows[j];break;}
+  $("dexlist").scrollTop=target.offsetTop-$("dexlist").offsetTop;
+  var btns=$("genjump").getElementsByTagName("button");
+  for(var k=0;k<btns.length;k++)btns[k].className=btns[k]===t?"genbtn active":"genbtn";
+ }
+};
 loadIndex();
 })();
 </script>
