@@ -179,6 +179,76 @@ td{padding:8px 5px;font-size:12px}
  .screen{min-height:0}
 }
 
+
+/* Offline Edition 2.4 — iPhone 4s portrait layout (legacy Safari safe) */
+@media screen and (max-width:380px) and (orientation:portrait) {
+ html,body{width:100%;height:100%;min-height:100%;margin:0;padding:0;overflow:hidden}
+ .device{
+   position:relative;width:100%;height:100%;min-height:0;max-width:none;
+   margin:0;padding:0;border:0;border-radius:0;box-shadow:none;
+   display:block;overflow:hidden
+ }
+ .brand{
+   position:absolute;top:0;left:0;right:0;height:43px;
+   box-sizing:border-box;padding:8px 9px;margin:0;border-width:2px
+ }
+ .brand .logo{font-size:19px}
+ .brand .mode{font-size:9px;margin-top:5px}
+ .screen{
+   position:absolute;top:48px;left:0;right:0;bottom:40px;
+   display:block;height:auto;min-height:0;margin:0;padding:5px;
+   box-sizing:border-box;overflow:hidden;border-width:2px
+ }
+ #home{
+   display:block;position:absolute;top:0;left:0;right:0;bottom:0;
+   height:auto;min-height:0;margin:0;padding:0;overflow:hidden
+ }
+ #home.hidden{display:none!important}
+ #genjump{
+   position:absolute;top:0;left:0;right:0;height:25px;
+   padding:0 0 2px;overflow-x:auto;overflow-y:hidden;white-space:nowrap
+ }
+ .genbtn{display:inline-block;min-width:24px;margin-right:1px;padding:3px 4px;font-size:9px;line-height:12px;border-width:1px}
+ #home h1{position:absolute;top:30px;left:0;right:0;margin:0;font-size:17px;line-height:21px}
+ #home .sub{position:absolute;top:52px;left:0;right:0;margin:0;font-size:9px;line-height:13px}
+ #search{
+   position:absolute;top:70px;left:0;right:0;width:100%;
+   height:34px;min-height:34px;margin:0;padding:5px 8px;
+   box-sizing:border-box;font-size:13px;border-width:2px
+ }
+ #count{position:absolute;top:109px;left:0;right:0;margin:0;font-size:9px;line-height:13px}
+ #dexlist{
+   position:absolute;top:127px;left:0;right:0;bottom:0;
+   width:auto;height:auto;min-height:0;max-height:none;
+   overflow-x:hidden;overflow-y:auto;border-width:2px;
+   -webkit-overflow-scrolling:touch
+ }
+ .dexrow{height:37px;min-height:37px;padding:9px 7px;font-size:12px}
+ .dexnum{width:66px}
+ #listStatus{display:none}
+ #detail{
+   display:none;position:absolute;top:0;left:0;right:0;bottom:0;
+   width:auto;height:auto;min-height:0;margin:0;padding:0 0 8px;
+   overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch
+ }
+ #detail:not(.hidden){display:block}
+ #detail.hidden{display:none!important}
+ .card{padding:7px;margin:6px 0;border-width:2px}
+ .cardhead{font-size:13px;padding:6px}
+ .poke-title{font-size:20px}
+ .altname{font-size:12px}
+ td{padding:8px 5px;font-size:12px}
+ .abilityline{padding:7px 4px;font-size:12px}
+ .navbuttons{margin:7px 0}
+ .navbuttons button{padding:8px 3px;font-size:12px}
+ .evonode{font-size:11px;padding:7px}
+ .footer{
+   position:absolute;left:0;right:0;bottom:0;height:35px;
+   box-sizing:border-box;margin:0;padding:3px 7px;border-width:2px
+ }
+ .footbtn{font-size:10px;padding:5px 3px}
+}
+
 </style>
 <script src="pokedex-data.js"></script>
 </head>
@@ -225,15 +295,15 @@ function initGraph(){var i,e,a,b;for(i=0;i<all.length;i++)byId[all[i].id]=all[i]
 function renderList(){var q=$("search").value.toLowerCase().replace(/^\s+|\s+$/g,""),g=$("genjump").getAttribute("data-current")||"",h="",n=0;currentList=[];for(var i=0;i<all.length;i++){var p=all[i],id=p.id;if(g&&p.gen!==g)continue;var hay=(p.en+" "+p.ja+" "+p.zh+" "+id+" "+("000"+id).slice(-3)).toLowerCase();if(q&&hay.indexOf(q)<0)continue;currentList.push(id);h+='<div class="dexrow" data-id="'+id+'"><span class="dexnum">No. '+("000"+id).slice(-3)+'</span><span class="dexname">'+esc(p.en)+'</span><span class="chev">›</span></div>';n++;} $("dexlist").innerHTML=h||'<div class="dexrow">No entries found.</div>';var rows=$("dexlist").getElementsByTagName("div");for(var j=0;j<rows.length;j++)if(rows[j].getAttribute("data-id"))rows[j].onclick=function(){openDetail(parseInt(this.getAttribute("data-id"),10));};$("count").innerHTML=n+" Pokémon";$("listStatus").innerHTML="LOCAL DATABASE // OFFLINE READY";}
 function familyRoot(id){var seen={},stack=[id],root=id;while(stack.length){var x=stack.pop();if(seen[x])continue;seen[x]=1;var ps=parents[x]||[];if(ps.length){root=ps[0];stack.push(ps[0]);}}return root;}
 function familyHtml(id,node,visited){if(visited[node])return "";visited[node]=1;var p=byId[node];if(!p)return "";var h='<li><span class="evonode '+(node===id?"current":"")+'" data-id="'+node+'">'+esc(p.en)+'</span>';var cs=children[node]||[];if(cs.length){h+='<ul>';for(var i=0;i<cs.length;i++)h+=familyHtml(id,cs[i],visited);h+='</ul>';}return h+'</li>';}
-function showDetail(id){var p=byId[id];if(!p)return;currentId=id;$("home").className="hidden";$("detail").className="";$("detail").style.display="block";$("detailNo").innerHTML="NO. "+("000"+id).slice(-3);$("englishName").innerHTML=esc(p.en);$("japaneseName").innerHTML="日本語: "+esc(p.ja||"—");$("chineseName").innerHTML="简体中文: "+esc(p.zh||"—");var t="";for(var i=0;i<p.type.length;i++)t+='<span class="type '+esc(p.type[i])+'">'+esc(cap(p.type[i]))+'</span>';$("types").innerHTML=t;$("basic").innerHTML="<tr><td>Pokédex No.</td><td>"+("000"+id).slice(-3)+"</td></tr><tr><td>Height</td><td>"+p.height+" m</td></tr><tr><td>Weight</td><td>"+p.weight+" kg</td></tr>";var ab="";for(i=0;i<p.abilities.length;i++)ab+='<div class="abilityline">Ability: '+esc(p.abilities[i])+'</div>';ab+='<div class="abilityline">Hidden Ability: '+esc(p.hidden||"—")+'</div>';$("abilities").innerHTML=ab;var root=familyRoot(id);$("evolution").innerHTML='<ul class="evo-tree">'+familyHtml(id,root,{})+'</ul>';$("detail").scrollTop=0;}
+function showDetail(id){var p=byId[id];if(!p)return;currentId=id;$("home").className="hidden";$("detail").className="";$("detailNo").innerHTML="NO. "+("000"+id).slice(-3);$("englishName").innerHTML=esc(p.en);$("japaneseName").innerHTML="日本語: "+esc(p.ja||"—");$("chineseName").innerHTML="简体中文: "+esc(p.zh||"—");var t="";for(var i=0;i<p.type.length;i++)t+='<span class="type '+esc(p.type[i])+'">'+esc(cap(p.type[i]))+'</span>';$("types").innerHTML=t;$("basic").innerHTML="<tr><td>Pokédex No.</td><td>"+("000"+id).slice(-3)+"</td></tr><tr><td>Height</td><td>"+p.height+" m</td></tr><tr><td>Weight</td><td>"+p.weight+" kg</td></tr>";var ab="";for(i=0;i<p.abilities.length;i++)ab+='<div class="abilityline">Ability: '+esc(p.abilities[i])+'</div>';ab+='<div class="abilityline">Hidden Ability: '+esc(p.hidden||"—")+'</div>';$("abilities").innerHTML=ab;var root=familyRoot(id);$("evolution").innerHTML='<ul class="evo-tree">'+familyHtml(id,root,{})+'</ul>';$("detail").scrollTop=0;}
 function openDetail(id){showDetail(id);}
 function start(){snd("enter");$("startup").className="startup hide";}
 $("startButton").onclick=start;$("startupSprite").onclick=start;
-$("homeLogo").onclick=function(){snd("back");$("detail").className="hidden";$("detail").style.display="none";$("home").className="";$("search").value="";$("genjump").setAttribute("data-current","");renderList();$("dexlist").scrollTop=0;};
+$("homeLogo").onclick=function(){snd("back");$("detail").className="hidden";$("home").className="";$("search").value="";$("genjump").setAttribute("data-current","");renderList();$("dexlist").scrollTop=0;};
 $("search").onkeyup=renderList;
 $("genjump").onclick=function(e){e=e||window.event;var t=e.target||e.srcElement;while(t&&t!==this&&!t.getAttribute("data-gen"))t=t.parentNode;if(!t||t===this)return;var g=t.getAttribute("data-gen"),bs=this.getElementsByTagName("button");for(var i=0;i<bs.length;i++)bs[i].className=bs[i]===t?"genbtn active":"genbtn";this.setAttribute("data-current",g);$("search").value="";renderList();$("dexlist").scrollTop=0;snd("move");};
 $("evolution").onclick=function(e){e=e||window.event;var t=e.target||e.srcElement;while(t&&t!==this&&!t.getAttribute("data-id"))t=t.parentNode;if(t&&t.getAttribute("data-id")){snd("enter");showDetail(parseInt(t.getAttribute("data-id"),10));}};
-$("back").onclick=function(){$("detail").className="hidden";$("detail").style.display="none";$("home").className="";};
+$("back").onclick=function(){$("detail").className="hidden";$("home").className="";};
 $("prev").onclick=function(){var i=currentList.indexOf(currentId);if(i>0)showDetail(currentList[i-1]);};
 $("next").onclick=function(){var i=currentList.indexOf(currentId);if(i>=0&&i<currentList.length-1)showDetail(currentList[i+1]);};
 $("refreshBtn").onclick=function(){$("search").value="";$("genjump").setAttribute("data-current","");var b=$("genjump").getElementsByTagName("button");for(var i=0;i<b.length;i++)b[i].className=i===0?"genbtn active":"genbtn";$("dexlist").scrollTop=0;renderList();};
