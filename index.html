@@ -49,13 +49,10 @@ td{padding:8px 6px;border-bottom:1px solid #b5d8a8;line-height:1.4}
 td:first-child{width:39%;font-weight:bold;color:#416a57}
 td:last-child{color:#123b31;font-weight:bold}
 .abilityline{padding:7px 4px;border-bottom:1px solid #b5d8a8;font-size:12px}
-.evolution{display:block;overflow-x:auto;padding:3px}
-.evotree{min-width:max-content;display:flex;flex-direction:column;align-items:center;gap:7px}
-.evotree-node{background:#e3f6d6;border:2px solid #397a5d;padding:8px 10px;min-width:88px;text-align:center;font-size:11px;font-weight:bold;color:#123b31}
-.evotree-node.current{background:#f3e99a;border-color:#8c7130;box-shadow:0 0 0 2px #d3b95b}
-.evotree-children{display:flex;justify-content:center;align-items:flex-start;gap:12px;border-top:2px solid #78ad8a;padding-top:8px}
-.evotree-branch{display:flex;flex-direction:column;align-items:center;gap:7px;position:relative}
-.evotree-branch:before{content:"";height:8px;border-left:2px solid #78ad8a;position:absolute;top:-9px}
+.evolution{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px}
+.evonode{background:#e3f6d6;border:2px solid #397a5d;padding:8px 7px;min-width:75px;text-align:center;font-size:11px;font-weight:bold;color:#123b31}
+.evonode.current{background:#f3e99a;border-color:#8c7130}
+.evoarrow{font-weight:bold;color:#236b55;font-size:17px}
 .status{font-size:11px;color:#52745f;line-height:1.5;margin:8px 1px;min-height:15px}
 .navbuttons{display:flex;gap:7px;margin-top:9px}
 .navbuttons button{flex:1}
@@ -84,7 +81,7 @@ td:last-child{color:#123b31;font-weight:bold}
    <div class="status" id="listStatus">Loading species index...</div>
   </section>
   <section id="detail" class="hidden">
-   <div class="backrow"><button class="btn" id="back">BACK</button><span class="count" id="detailNo">NATIONAL NO. ---</span></div>
+   <div class="backrow"><button class="btn" id="back">B  BACK</button><span class="count" id="detailNo">NATIONAL NO. ---</span></div>
    <div class="card">
     <div class="cardhead">POKéMON PROFILE</div>
     <div class="poke-title" id="englishName">Loading...</div>
@@ -101,22 +98,21 @@ td:last-child{color:#123b31;font-weight:bold}
     <div id="abilities">Loading...</div>
    </div>
    <div class="card">
-    <div class="cardhead">EVOLUTION FAMILY</div>
+    <div class="cardhead">EVOLUTION LINE</div>
     <div class="evolution" id="evolution">Loading...</div>
    </div>
    <div class="navbuttons">
-    <button class="btn" id="prev">PREV</button><button class="btn" id="next">NEXT</button>
+    <button class="btn" id="prev">A  PREV</button><button class="btn" id="next">NEXT  A</button>
    </div>
    <div class="status" id="detailStatus"></div>
   </section>
  </div>
- <div class="footerkeys"><span id="regionIndicator">NATIONAL</span><span><i class="key">A</i> ENTER</span><span><i class="key">B</i> BACK</span></div>
+ <div class="footerkeys"><span>SELECT　REGION</span><span><i class="key">A</i> ENTER</span><span><i class="key">B</i> BACK</span></div>
 </div>
 <script>
 (function(){
 var API="https://pokeapi.co/api/v2/",all=[],currentGen=0,currentId=1,currentList=[],audioCtx=null;
 var ranges={1:[1,151],2:[152,251],3:[252,386],4:[387,493],5:[494,649],6:[650,721],7:[722,809],8:[810,905],9:[906,1025]};
-var regionLabels={0:"NATIONAL",1:"KANTO",2:"JOHTO",3:"HOENN",4:"SINNOH",5:"UNOVA",6:"KALOS",7:"ALOLA",8:"GALAR / HISUI",9:"PALDEA"};
 var $=function(id){return document.getElementById(id);};
 function sound(kind){
  try{
@@ -160,7 +156,7 @@ function renderList(){
  var rows=$("dexlist").getElementsByTagName("div");
  for(var j=0;j<rows.length;j++)if(rows[j].getAttribute("data-id"))rows[j].onclick=function(){sound("enter");openDetail(parseInt(this.getAttribute("data-id"),10));};
  $("count").innerHTML=n+" Pokémon";
- $("listTitle").innerHTML=currentGen?"Generation "+currentGen+" Pokédex ("+({1:"Kanto",2:"Johto",3:"Hoenn",4:"Sinnoh",5:"Unova",6:"Kalos",7:"Alola",8:"Galar / Hisui",9:"Paldea"}[currentGen]||"Region")+")":"National Pokédex";\n $("regionIndicator").innerHTML=regionLabels[currentGen]||"NATIONAL";
+ $("listTitle").innerHTML=currentGen?"Generation "+currentGen+" Pokédex":"National Pokédex";
  $("listStatus").innerHTML="Select a Pokémon to view its profile.";
 }
 function loadIndex(){
@@ -215,21 +211,22 @@ function renderDetail(p,s){
   })(j);
  }
  get(s.evolution_chain.url,function(e,data){
-  if(e){$("evolution").innerHTML="Evolution family unavailable.";return;}
-  function nodeHtml(node){
-   var sid=speciesId(node.species.url);
-   var nm=cap(node.species.name);
-   var html='<div class="evotree-node '+(sid===p.id?"current":"")+'">'+nm+'</div>';
-   if(node.evolves_to&&node.evolves_to.length){
-    html+='<div class="evotree-children">';
-    for(var z=0;z<node.evolves_to.length;z++){
-     html+='<div class="evotree-branch">'+nodeHtml(node.evolves_to[z])+'</div>';
-    }
-    html+='</div>';
-   }
-   return html;
+  if(e){$("evolution").innerHTML="Evolution data unavailable.";return;}
+  var path=[],found=false;
+  function findPath(node,trail){
+   var sid=speciesId(node.species.url),next=trail.slice(0);next.push({id:sid,name:cap(node.species.name)});
+   if(sid===p.id){path=next;found=true;return true;}
+   if(node.evolves_to)for(var z=0;z<node.evolves_to.length;z++)if(findPath(node.evolves_to[z],next))return true;
+   return false;
   }
-  $("evolution").innerHTML='<div class="evotree">'+nodeHtml(data.chain)+'</div>';
+  findPath(data.chain,[]);
+  if(!found){$("evolution").innerHTML="No evolution line.";return;}
+  var out="";
+  for(var q=0;q<path.length;q++){
+   if(q)out+='<span class="evoarrow">›</span>';
+   out+='<div class="evonode '+(path[q].id===p.id?"current":"")+'">'+path[q].name+'</div>';
+  }
+  $("evolution").innerHTML=out;
  });
  $("detailStatus").innerHTML="Pokémon data provided by PokéAPI.";
 }
